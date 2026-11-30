@@ -46,6 +46,11 @@ steps:
       AZURE_CLIENT_SECRET: ${{ parameters.azureClientSecret }}
       DataverseUrl: ${{ parameters.dataverseUrl }}
 
+  - task: UseNode@1
+    displayName: "Use Node.js 24"
+    inputs:
+      version: "24.x"
+
   - script: npx tsx scripts/downloadWikiContent.ts
     workingDirectory: $(Build.SourcesDirectory)/Website
     displayName: Download Introduction Wiki Page and Attachments
