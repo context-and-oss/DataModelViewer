@@ -51,16 +51,30 @@ jobs:
       run: npm run build
       working-directory: Website
 
+  # The job key is the status check context. The org ruleset context-and-oss-required-ci requires
+  # exactly `ci`, so keep this key as is: no `name:`, no matrix. `if: always()` lets it report even
+  # when an upstream job failed (a skipped required check would count as passing); the step below
+  # then turns that into a red check.
   ci:
-    name: ci
-    if: always()
     needs: [generator, website]
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require all checks to pass
+      - name: Fail if any CI job did not succeed
         env:
           GENERATOR_RESULT: ${{ needs.generator.result }}
           WEBSITE_RESULT: ${{ needs.website.result }}
         run: |
-          test "$GENERATOR_RESULT" = success
-          test "$WEBSITE_RESULT" = success
+          set -euo pipefail
+          echo "generator=$GENERATOR_RESULT website=$WEBSITE_RESULT"
+          for job in generator website; do
+            case "$job" in
+              generator) result="$GENERATOR_RESULT" ;;
+              website) result="$WEBSITE_RESULT" ;;
+            esac
+            if [[ "$result" != 'success' ]]; then
+              echo "::error::Required CI job '$job' did not succeed ($result)."
+              failed=1
+            fi
+          done
+          exit "${failed:-0}"
