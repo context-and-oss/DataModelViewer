@@ -1,3 +1,22 @@
+## [2.3.15] - 2026-11-30
+
+### Bug Fixes
+
+* fix(deps): stabilize dependency installs and update vulnerable utilities ([79b2e90](https://github.com/context-and-oss/DataModelViewer/commit/79b2e90))
+
+### Other Changes
+
+* removed unused .md file ([ff82404](https://github.com/context-and-oss/DataModelViewer/commit/ff82404))
+* change from PR #104 ([ad6dbc9](https://github.com/context-and-oss/DataModelViewer/commit/ad6dbc9))
+* merged standard-ci-job changes into ci pipeline ([3c50c0e](https://github.com/context-and-oss/DataModelViewer/commit/3c50c0e))
+* rebase from dev ([ff154db](https://github.com/context-and-oss/DataModelViewer/commit/ff154db))
+* chore(deps): bump next from 15.5.27 to 15.5.29 in /Website ([d630056](https://github.com/context-and-oss/DataModelViewer/commit/d630056))
+* chore(deps): bump @azure/msal-node and @azure/identity in /Website ([890effb](https://github.com/context-and-oss/DataModelViewer/commit/890effb))
+* chore(deps): bump source-map-js from 1.2.1 to 1.2.2 in /Website ([359c11e](https://github.com/context-and-oss/DataModelViewer/commit/359c11e))
+* chore(deps): bump lodash from 4.17.21 to 4.18.1 ([a7783a7](https://github.com/context-and-oss/DataModelViewer/commit/a7783a7))
+* ci: emit a status check named ci ([25a378b](https://github.com/context-and-oss/DataModelViewer/commit/25a378b))
+
+
 ## [2.3.14] - 2026-11-13
 
 ### Bug Fixes
