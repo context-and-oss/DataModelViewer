@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  generator:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: ⚙️ Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    - name: 🔄 Restore dependencies
+      run: dotnet restore
+    - name: 🔨 Build
+      run: dotnet build --no-restore
+    - name: 🧪 Test
+      run: dotnet test --no-restore --no-build --verbosity normal
+
+  website:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.x', '22.23.2', '24.x']
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: ⚙️ Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node }}
+        cache: 'npm'
+        cache-dependency-path: Website/package-lock.json
+    - name: 📦 Install dependencies
+      run: npm ci
+      working-directory: Website
+    - name: 🗃️ Move stub data
+      run: npm run prepipeline
+      working-directory: Website
+    - name: 📝 Lint
+      run: npm run lint
+      working-directory: Website
+    - name: 🔨 Build
+      run: npm run build
+      working-directory: Website
+
+  # The job key is the status check context. The org ruleset context-and-oss-required-ci requires
+  # exactly `ci`, so keep this key as is: no `name:`, no matrix. `if: always()` lets it report even
+  # when an upstream job failed (a skipped required check would count as passing); the step below
+  # then turns that into a red check.
+  ci:
+    needs: [generator, website]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any CI job did not succeed
+        env:
+          GENERATOR_RESULT: ${{ needs.generator.result }}
+          WEBSITE_RESULT: ${{ needs.website.result }}
+        run: |
+          set -euo pipefail
+          echo "generator=$GENERATOR_RESULT website=$WEBSITE_RESULT"
+          for job in generator website; do
+            case "$job" in
+              generator) result="$GENERATOR_RESULT" ;;
+              website) result="$WEBSITE_RESULT" ;;
+            esac
+            if [[ "$result" != 'success' ]]; then
+              echo "::error::Required CI job '$job' did not succeed ($result)."
+              failed=1
+            fi
+          done
+          exit "${failed:-0}"
