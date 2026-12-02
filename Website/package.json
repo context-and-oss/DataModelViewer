@@ -22,7 +22,7 @@
     "@nivo/core": "^0.99.0",
     "@nivo/heatmap": "^0.99.0",
     "@nivo/pie": "^0.99.0",
-    "@tailwindcss/postcss": "^4.1.13",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-virtual": "^3.13.12",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
